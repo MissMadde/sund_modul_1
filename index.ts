@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/node";
 import "./instrument.js";
-
 import express, { Request, Response } from "express";
+import cors from "cors";
 import dotenv from "dotenv";
 import sequelize from "./sequelize.js";
 import Book from "./models/book.js";
@@ -19,11 +19,13 @@ const PORT = process.env.PORT;
 
 app.use(express.json());
 
+app.use(cors({ origin: "http://localhost:5173" }));
+
 Author.hasMany(Book, { foreignKey: 'author_id' });
 Book.belongsTo(Author, { foreignKey: 'author_id' });
 
-Member.belongsToMany(Book, { through: Loan, foreignKey: 'member_id', otherKey: 'book_id' });
-Book.belongsToMany(Member, { through: Loan, foreignKey: 'book_id', otherKey: 'member_id' });
+Member.belongsToMany(Book, { through: Loan, foreignKey: 'member_id', otherKey: 'book_id', onDelete: 'RESTRICT', });
+Book.belongsToMany(Member, { through: Loan, foreignKey: 'book_id', otherKey: 'member_id', onDelete: 'RESTRICT', });
 
 const startServer = async () => {
   try {
@@ -38,7 +40,7 @@ const startServer = async () => {
   }
 };
 
-void startServer()
+void startServer();
 
 interface BookQuery {
   genre?: string;
@@ -187,6 +189,9 @@ app.put('/books/:id', async (req: Request<{ id: string }>, res: Response) => {
     await book.update({ title, genre, published_year, author_id });
     res.json(book);
   } catch (error: any) {
+    if (error.name === 'SequelizeForeignKeyConstraintError') {
+      return res.status(400).send("Invalid author_id: Author does not exist");
+    }
     console.error(error);
     reportError(error, "books");
     res.status(500).send("Internal Server Error");
