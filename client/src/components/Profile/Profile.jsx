@@ -29,7 +29,7 @@ const Profile = () => {
         <img
           src={user.picture}
           alt={user.name}
-          style={{ width: 80, borderRadius: "50" }}
+          style={{ width: 80, borderRadius: "50px" }}
         />
       )}
     </div>

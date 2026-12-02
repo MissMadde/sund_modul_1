@@ -1,15 +1,16 @@
-import { auth } from "express-openid-connect";
+import { auth } from 'express-openid-connect';
 import dotenv from "dotenv";
 
 dotenv.config();
 
-// Auth0 configuration
 const config = {
   authRequired: false,
   auth0Logout: true,
   secret: process.env.SECRET,
-  baseURL: process.env.BASE_URL,
-  clientID: process.env.CLIENT_ID,
+  baseURL: process.env.BASEURL,
+  clientID: process.env.CLIENTID,
   issuerBaseURL: process.env.ISSUER,
 };
+
 export const authMiddleware = auth(config);
+
